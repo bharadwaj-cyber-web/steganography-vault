@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StegoVault Pro — Multi-Format Steganography &amp; Forensics Suite</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">100% CLIENT-SIDE • ZERO SERVER UPLOAD • AES-256-GCM</div>
+      <h1>StegoVault <span class="accent">Pro</span></h1>
+      <p class="subtitle">Multi-Format Steganography, PRNG Scattering, Audio/Text Cloak & Forensic Steganalysis</p>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="image-tab">🖼️ Image Stego (Text/File)</button>
+      <button class="tab-btn" data-tab="audio-tab">🎵 Audio Stego (.WAV)</button>
+      <button class="tab-btn" data-tab="text-tab">📝 Zero-Width Text</button>
+      <button class="tab-btn" data-tab="forensics-tab">🔍 Steganalysis & EXIF</button>
+    </nav>
+
+    <!-- ==================== TAB 1: IMAGE STEGANOGRAPHY ==================== -->
+    <section id="image-tab" class="tab-panel active">
+      <div class="sub-tabs">
+        <button class="sub-btn active" data-sub="img-encode">Encode (Hide)</button>
+        <button class="sub-btn" data-sub="img-decode">Decode (Extract)</button>
+      </div>
+
+      <!-- IMAGE ENCODE -->
+      <div id="img-encode" class="sub-panel active card">
+        <div class="grid-2">
+          <div>
+            <label class="label">1. Cover Image (PNG / JPG / WebP)</label>
+            <div class="dropzone" id="img-enc-drop">
+              <input type="file" id="img-enc-file" accept="image/*" hidden />
+              <p>Drop cover image here or <span class="link">browse</span></p>
+              <small id="img-enc-meta">No image selected</small>
+            </div>
+            <div class="preview-box" id="img-enc-preview-wrap" style="display:none;">
+              <img id="img-enc-preview" alt="Cover preview" />
+              <div class="cap-bar-wrap">
+                <div class="cap-label">
+                  <span>Capacity Used</span>
+                  <span id="img-cap-text">0 / 0 bytes</span>
+                </div>
+                <div class="progress"><div id="img-cap-bar" class="progress-fill"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="label">2. Secret Payload Type</label>
+            <div class="radio-row">
+              <label><input type="radio" name="img-payload-type" value="text" checked /> Secret Message</label>
+              <label><input type="radio" name="img-payload-type" value="file" /> Secret File (.pdf, .zip, .txt, etc.)</label>
+            </div>
+
+            <div id="img-secret-text-wrap">
+              <textarea id="img-secret-text" rows="5" placeholder="Enter your confidential message..."></textarea>
+            </div>
+
+            <div id="img-secret-file-wrap" style="display:none;">
+              <div class="dropzone small" id="secret-file-drop">
+                <input type="file" id="secret-file-input" hidden />
+                <p>Drop secret file to hide or <span class="link">browse</span></p>
+                <small id="secret-file-meta">Max size depends on cover image resolution</small>
+              </div>
+            </div>
+
+            <label class="label">3. Encryption Password & Scattering</label>
+            <input type="password" id="img-enc-pass" placeholder="Enter strong password (used for AES-256 + PRNG seed)" />
+            <label class="checkbox-row">
+              <input type="checkbox" id="img-prng-toggle" checked />
+              <span>Enable Password-Seeded PRNG Pixel Scattering (Anti-Forensic)</span>
+            </label>
+
+            <button class="btn primary full" id="btn-img-encode">🔒 Encrypt & Embed into PNG</button>
+            <div id="img-enc-status" class="status"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IMAGE DECODE -->
+      <div id="img-decode" class="sub-panel card">
+        <div class="grid-2">
+          <div>
+            <label class="label">1. Upload Stego Image (Lossless PNG)</label>
+            <div class="dropzone" id="img-dec-drop">
+              <input type="file" id="img-dec-file" accept="image/png,image/*" hidden />
+              <p>Drop stego PNG here or <span class="link">browse</span></p>
+              <small id="img-dec-meta">Must be lossless PNG (JPEG destroys hidden bits)</small>
+            </div>
+          </div>
+          <div>
+            <label class="label">2. Decryption Key & Mode</label>
+            <input type="password" id="img-dec-pass" placeholder="Enter decryption password" />
+            <label class="checkbox-row">
+              <input type="checkbox" id="img-dec-prng" checked />
+              <span>Use PRNG Pixel Scattering (must match encode setting)</span>
+            </label>
+            <button class="btn primary full" id="btn-img-decode">🔓 Extract & Decrypt Payload</button>
+            <div id="img-dec-status" class="status"></div>
+          </div>
+        </div>
+        <div id="img-dec-result-wrap" class="result-box" style="display:none;">
+          <label class="label">Extracted Secret:</label>
+          <textarea id="img-dec-output" rows="5" readonly></textarea>
+          <a id="img-dec-file-dl" class="btn secondary" style="display:none;">⬇️ Download Extracted File</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: AUDIO STEGANOGRAPHY (.WAV) ==================== -->
+    <section id="audio-tab" class="tab-panel card">
+      <h2>Audio LSB Steganography (Uncompressed PCM .WAV)</h2>
+      <p class="hint">Hides AES-256 encrypted messages inside the least significant bits of uncompressed PCM audio samples (8/16/24/32-bit) with no audible distortion.</p>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Hide in WAV Audio</h3>
+          <input type="file" id="wav-enc-file" accept=".wav,audio/wav" />
+          <small id="wav-enc-meta" class="block-meta">Upload an uncompressed PCM .wav file</small>
+          <textarea id="wav-secret-text" rows="4" placeholder="Secret message to hide inside audio..."></textarea>
+          <input type="password" id="wav-enc-pass" placeholder="Encryption password" />
+          <button class="btn primary full" id="btn-wav-encode">🎵 Encrypt & Download Stego WAV</button>
+          <div id="wav-enc-status" class="status"></div>
+        </div>
+        <div class="box">
+          <h3>Extract from WAV Audio</h3>
+          <input type="file" id="wav-dec-file" accept=".wav,audio/wav" />
+          <small id="wav-dec-meta" class="block-meta">Upload stego .wav file</small>
+          <input type="password" id="wav-dec-pass" placeholder="Decryption password" />
+          <button class="btn primary full" id="btn-wav-decode">🎧 Extract & Decrypt Audio Secret</button>
+          <div id="wav-dec-status" class="status"></div>
+          <textarea id="wav-dec-output" rows="4" readonly placeholder="Extracted message will appear here..." style="margin-top:10px;"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ZERO-WIDTH TEXT STEGANOGRAPHY ==================== -->
+    <section id="text-tab" class="tab-panel card">
+      <h2>Zero-Width Unicode Text Steganography</h2>
+      <p class="hint">Conceals encrypted secrets inside ordinary cover text using invisible Unicode characters (U+200B, U+200C, U+200D). Copy-paste anywhere without revealing the payload.</p>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Cloak Secret in Cover Text</h3>
+          <textarea id="zw-cover-text" rows="3" placeholder="Public cover message (e.g., Hey, let's meet for coffee tomorrow at 5!)"></textarea>
+          <textarea id="zw-secret-text" rows="3" placeholder="Hidden secret payload..."></textarea>
+          <input type="password" id="zw-enc-pass" placeholder="Password" />
+          <button class="btn primary full" id="btn-zw-encode">✨ Generate Cloaked Text</button>
+          <textarea id="zw-output-text" rows="3" readonly placeholder="Cloaked text appears here..." style="margin-top:10px;"></textarea>
+          <button class="btn secondary full" id="btn-zw-copy" style="margin-top:6px;">📋 Copy Cloaked Text to Clipboard</button>
+          <div id="zw-enc-status" class="status"></div>
+        </div>
+        <div class="box">
+          <h3>Reveal Cloaked Text</h3>
+          <textarea id="zw-dec-input" rows="5" placeholder="Paste suspicious text containing invisible zero-width characters..."></textarea>
+          <input type="password" id="zw-dec-pass" placeholder="Password" />
+          <button class="btn primary full" id="btn-zw-decode">🔎 Reveal Hidden Message</button>
+          <textarea id="zw-dec-output" rows="4" readonly placeholder="Decrypted secret..." style="margin-top:10px;"></textarea>
+          <div id="zw-status" class="status"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: STEGANALYSIS & EXIF SCRUBBER ==================== -->
+    <section id="forensics-tab" class="tab-panel card">
+      <h2>Forensic Steganalysis & Metadata (EXIF) Scrubber</h2>
+      <p class="hint">Inspect images for hidden LSB anomalies using Bit-Plane Extraction & Chi-Square statistical analysis, or inspect and strip tracking metadata (GPS, Camera, Timestamps).</p>
+
+      <div class="dropzone" id="for-drop">
+        <input type="file" id="for-file" accept="image/*" hidden />
+        <p>Drop any image to run Forensic Analysis & EXIF Inspection or <span class="link">browse</span></p>
+        <small id="for-meta">Supports PNG, JPEG, WebP</small>
+      </div>
+
+      <div id="for-results" style="display:none; margin-top: 20px;">
+        <div class="grid-2">
+          <div class="box">
+            <h3>1. LSB Bit-Plane Visualizer (Noise Map)</h3>
+            <p class="hint">Natural images often show faint structure in the LSB plane. Uniform random static (especially only in the top part of the frame) can indicate encrypted LSB data.</p>
+            <div class="btn-row">
+              <button class="btn secondary small-btn" data-plane="all">RGB Combined LSB</button>
+              <button class="btn secondary small-btn" data-plane="r">Red LSB</button>
+              <button class="btn secondary small-btn" data-plane="g">Green LSB</button>
+              <button class="btn secondary small-btn" data-plane="b">Blue LSB</button>
+            </div>
+            <canvas id="lsb-canvas" style="width:100%; margin-top:10px; border-radius:8px; border:1px solid #2a3441;"></canvas>
+          </div>
+
+          <div class="box">
+            <h3>2. Statistical Chi-Square & Entropy Report</h3>
+            <div id="stats-report" class="report-box"></div>
+
+            <h3 style="margin-top:18px;">3. Metadata / EXIF Inspector & Scrubber</h3>
+            <div id="exif-report" class="report-box"></div>
+            <button class="btn primary full" id="btn-scrub-exif" style="margin-top:10px;">🧹 Strip All Metadata & Download Clean PNG</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <canvas id="work-canvas" hidden></canvas>
+  <script src="app.js"></script>
+</body>
+</html>
