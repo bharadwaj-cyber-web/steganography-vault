@@ -1,5 +1,7 @@
 # StegoVault Pro — Multi-Format Steganography & Forensics Suite
 
+🔗 **Live Demo:** https://bharadwaj-cyber-web.github.io/steganography-vault/
+
 A 100% client-side cybersecurity web application built with HTML5, CSS3, Vanilla JavaScript, Canvas API, and the native Web Crypto API. Nothing is ever uploaded to a server.
 
 ## Features
